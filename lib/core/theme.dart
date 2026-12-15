@@ -105,7 +105,7 @@ ThemeData buildTheme() {
       contentTextStyle: text.bodyMedium,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
-    dialogTheme: DialogTheme(
+    dialogTheme: DialogThemeData(
       backgroundColor: C.panel,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
