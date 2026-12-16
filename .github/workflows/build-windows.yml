@@ -22,12 +22,6 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Setup MSVC (Visual Studio 2022)
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
-          vsversion: "2022"
-
       - name: Enable Windows desktop
         run: flutter config --enable-windows-desktop
 
@@ -44,11 +38,24 @@ jobs:
 
       - run: flutter pub get
 
-      - name: Build
-        run: flutter build windows --release
-        env:
-          CMAKE_GENERATOR: "Visual Studio 17 2022"
-          CMAKE_GENERATOR_PLATFORM: "x64"
+      - name: Build with Visual Studio environment
+        shell: pwsh
+        run: |
+          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vsPath) {
+            Write-Error "Visual Studio with C++ tools not found"
+            exit 1
+          }
+          Write-Host "Using Visual Studio at: $vsPath"
+          
+          $vcvars = Join-Path $vsPath "VC\Auxiliary\Build\vcvars64.bat"
+          cmd /c "`"$vcvars`" && set" | ForEach-Object {
+            if ($_ -match "^(.*?)=(.*)$") {
+              [System.Environment]::SetEnvironmentVariable($matches[1], $matches[2])
+            }
+          }
+          
+          flutter build windows --release
 
       - name: Zip
         run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath StreamX-windows.zip
