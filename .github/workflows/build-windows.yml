@@ -22,11 +22,18 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Setup MSVC (Visual Studio 2022)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+          vsversion: "2022"
+
       - name: Enable Windows desktop
         run: flutter config --enable-windows-desktop
 
       - name: Generate Windows project
         run: |
+          if (Test-Path windows) { Remove-Item -Recurse -Force windows }
           flutter create --platforms=windows --org com.streamx --project-name streamx .
           if (Test-Path test/widget_test.dart) { Remove-Item test/widget_test.dart -Force }
 
@@ -41,6 +48,7 @@ jobs:
         run: flutter build windows --release
         env:
           CMAKE_GENERATOR: "Visual Studio 17 2022"
+          CMAKE_GENERATOR_PLATFORM: "x64"
 
       - name: Zip
         run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath StreamX-windows.zip
