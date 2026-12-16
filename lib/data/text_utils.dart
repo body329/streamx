@@ -16,7 +16,11 @@ String normalizeText(String input) {
         b.writeCharCode(0x0627); // ا
         break;
       case 0x0649: // ى
+      case 0x06CC: // ی (Persian yeh)
         b.writeCharCode(0x064A); // ي
+        break;
+      case 0x06A9: // ک (Persian kaf)
+        b.writeCharCode(0x0643); // ك
         break;
       case 0x0629: // ة
         b.writeCharCode(0x0647); // ه

@@ -12,3 +12,8 @@ The app is only a player: it ships with no channels or content.
 
 ## Logic tests
 `flutter test` runs `test/xtream_test.dart` (API client, parsing, search normalisation).
+
+## Windows version
+Run the **Build StreamX for Windows** workflow (Actions tab). Download `StreamX-windows`,
+unzip it anywhere and run `streamx.exe`. Windows SmartScreen may warn once because the app is
+unsigned: **More info -> Run anyway**.

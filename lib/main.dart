@@ -6,7 +6,12 @@ import 'package:media_kit/media_kit.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/platform.dart';
 import 'core/theme.dart';
+import 'desktop/d_theme.dart';
+import 'desktop/desk_login.dart';
+import 'desktop/desk_shell.dart';
+import 'package:window_manager/window_manager.dart';
 import 'data/store.dart';
 import 'screens/login_screen.dart';
 import 'screens/shell.dart';
@@ -20,6 +25,20 @@ Future<void> main() async {
       FlutterError.presentError(details);
       debugPrint('FlutterError: ${details.exceptionAsString()}');
     };
+    if (isDesktop) {
+      await windowManager.ensureInitialized();
+      const options = WindowOptions(
+        size: Size(1360, 840),
+        minimumSize: Size(960, 620),
+        center: true,
+        backgroundColor: D.canvas,
+        title: 'StreamX',
+      );
+      await windowManager.waitUntilReadyToShow(options, () async {
+        await windowManager.show();
+        await windowManager.focus();
+      });
+    }
     final prefs = await SharedPreferences.getInstance();
     final state = AppState(Store(prefs));
     await state.init();
@@ -36,7 +55,7 @@ class StreamXApp extends StatelessWidget {
     return MaterialApp(
       title: 'StreamX',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
+      theme: isDesktop ? buildDeskTheme() : buildTheme(),
       locale: locale,
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: const [
@@ -68,8 +87,8 @@ class Gate extends StatelessWidget {
       duration: const Duration(milliseconds: 450),
       switchInCurve: Curves.easeOut,
       child: activeId == null
-          ? const LoginScreen(key: ValueKey('login'))
-          : Shell(key: ValueKey('shell-$activeId')),
+          ? (isDesktop ? const DeskLogin(key: ValueKey('login')) : const LoginScreen(key: ValueKey('login')))
+          : (isDesktop ? DeskShell(key: ValueKey('shell-$activeId')) : Shell(key: ValueKey('shell-$activeId'))),
     );
   }
 }

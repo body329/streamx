@@ -24,6 +24,8 @@ void main() {
     test('Arabic normalization', () {
       expect(normalizeText('أَحْمَد'), normalizeText('احمد'));
       expect(normalizeText('مدرسة'), normalizeText('مدرسه'));
+      expect(normalizeText('کتاب'), normalizeText('كتاب'));
+      expect(normalizeText('علی'), normalizeText('علي'));
       expect(matchesTokens(normalizeText('The Dark Knight'), tokenize('dark KNIGHT')), isTrue);
       expect(matchesTokens(normalizeText('Batman'), tokenize('dark')), isFalse);
     });

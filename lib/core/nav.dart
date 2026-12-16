@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/models.dart';
+import '../desktop/desk_details.dart';
+import '../desktop/desk_player.dart';
+import 'platform.dart';
 import '../screens/details_screen.dart';
 import '../screens/player_screen.dart';
 import '../screens/search_screen.dart';
@@ -32,7 +35,7 @@ void openItem(BuildContext context, MediaItem item, {List<MediaItem>? queue, boo
     playLive(context, list, idx);
     return;
   }
-  Navigator.of(context).push(fadeRoute(DetailsScreen(item: item, autoPlay: autoPlay)));
+  Navigator.of(context).push(fadeRoute(isDesktop ? DeskDetails(item: item, autoPlay: autoPlay) : DetailsScreen(item: item, autoPlay: autoPlay)));
 }
 
 void playLive(BuildContext context, List<MediaItem> channels, int index) {
@@ -47,7 +50,13 @@ void playLive(BuildContext context, List<MediaItem> channels, int index) {
         altUrl: api.liveUrl(c.id, hls: !api.preferHls),
       ),
   ];
-  Navigator.of(context).push(fadeRoute(PlayerScreen(queue: queue, index: index), ms: 240));
+  openPlayer(context, queue, index);
+}
+
+/// Opens the right player for the platform.
+void openPlayer(BuildContext context, List<PlayEntry> queue, int index) {
+  if (queue.isEmpty) return;
+  Navigator.of(context).push(fadeRoute(isDesktop ? DeskPlayer(queue: queue, index: index) : PlayerScreen(queue: queue, index: index), ms: 240));
 }
 
 void openSearch(BuildContext context, {MediaKind kind = MediaKind.movie}) {
