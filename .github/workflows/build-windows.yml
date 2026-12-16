@@ -22,10 +22,13 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+
       - name: Generate Windows project
         run: |
           flutter create --platforms=windows --org com.streamx --project-name streamx .
-          Remove-Item test/widget_test.dart -ErrorAction SilentlyContinue
+          if (Test-Path test/widget_test.dart) { Remove-Item test/widget_test.dart -Force }
 
       - name: App icon
         run: |
@@ -36,6 +39,8 @@ jobs:
 
       - name: Build
         run: flutter build windows --release
+        env:
+          CMAKE_GENERATOR: "Visual Studio 17 2022"
 
       - name: Zip
         run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath StreamX-windows.zip
