@@ -42,7 +42,8 @@ jobs:
         shell: cmd
         run: |
           call "C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          flutter build windows --release
+          set CMAKE_GENERATOR=Visual Studio 18 2026
+          flutter build windows --release -v
 
       - name: Zip
         run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath StreamX-windows.zip
